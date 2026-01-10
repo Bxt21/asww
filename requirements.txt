@@ -1,0 +1,40 @@
+# PHP Requirements
+PHP >= 8.2
+Composer >= 2.0
+
+# PHP Extensions Required
+- BCMath PHP Extension
+- Ctype PHP Extension
+- cURL PHP Extension
+- DOM PHP Extension
+- Fileinfo PHP Extension
+- JSON PHP Extension
+- Mbstring PHP Extension
+- OpenSSL PHP Extension
+- PCRE PHP Extension
+- PDO PHP Extension
+- Tokenizer PHP Extension
+- XML PHP Extension
+
+# Database (Choose one)
+SQLite 3 (default)
+OR
+MySQL >= 5.7
+OR
+PostgreSQL >= 10
+
+# Optional (for development)
+Node.js >= 18
+npm >= 9
+
+# Installation Steps:
+# 1. Install PHP 8.2+ and Composer
+# 2. Run: composer install
+# 3. Copy .env.example to .env
+# 4. Run: php artisan key:generate
+# 5. Run: php artisan migrate
+# 6. Run: php artisan db:seed
+# 7. Run: php artisan storage:link
+# 8. Run: php artisan serve
+
+# For detailed setup instructions, see README.md
