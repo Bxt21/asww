@@ -84,43 +84,6 @@
                     </div>
                 </div>
             </div>
-            <div class="row justify-content-center mt-4">
-                <div class="col-md-10">
-                    <div class="card bg-white bg-opacity-10 text-white">
-                        <div class="card-body">
-                            <h5 class="card-title mb-3"><i class="bi bi-info-circle"></i> System Features</h5>
-                            <div class="row">
-                                <div class="col-md-4 mb-3">
-                                    <h6><i class="bi bi-clipboard-check"></i> For Users</h6>
-                                    <ul class="list-unstyled small">
-                                        <li>✓ Submit repair complaints</li>
-                                        <li>✓ Upload item photos</li>
-                                        <li>✓ Track diagnosis status</li>
-                                        <li>✓ View recommendations</li>
-                                    </ul>
-                                </div>
-                                <div class="col-md-4 mb-3">
-                                    <h6><i class="bi bi-gear"></i> For Admins</h6>
-                                    <ul class="list-unstyled small">
-                                        <li>✓ View all repair requests</li>
-                                        <li>✓ Write diagnosis</li>
-                                        <li>✓ Update repair status</li>
-                                        <li>✓ Provide recommendations</li>
-                                    </ul>
-                                </div>
-                                <div class="col-md-4 mb-3">
-                                    <h6><i class="bi bi-clock-history"></i> Status Tracking</h6>
-                                    <ul class="list-unstyled small">
-                                        <li>✓ Pending</li>
-                                        <li>✓ In Progress</li>
-                                        <li>✓ Completed</li>
-                                    </ul>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
         </div>
     </div>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
