@@ -1,190 +1,353 @@
-# Repair Management System
+# LARSS - Laravel Repair System for RPH
 
-A comprehensive repair management system built with Laravel 12, featuring user and admin roles for managing repair requests, tracking diagnosis status, and handling repair workflows.
+A comprehensive repair request management system built with Laravel for the Regional Police Headquarters (RPH) and its sub-units.
 
-## Features
+## 📋 Table of Contents
+
+- [Features](#features)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Database Setup](#database-setup)
+- [Default Admin Account](#default-admin-account)
+- [Usage](#usage)
+- [Project Structure](#project-structure)
+- [Troubleshooting](#troubleshooting)
+
+## ✨ Features
 
 ### User Features
-- Submit repair complaints with date/time
-- Add item specifications
-- Upload photos of items
-- View diagnosis status (Pending, Declined, In Progress, Completed)
-- View diagnosis and recommendations
-- View date release
-- Update items received after repair completion
+- Submit repair requests for various equipment types (Cellphone, Tablet, Laptop, Desktop PC, Printer, Scanner, Projector, Monitor, Keyboard, Mouse, etc.)
+- View all personal repair requests and their status
+- Track repair progress (Pending, In Progress, Completed, Declined)
+- Update profile information (Name, Rank, Department)
 
 ### Admin Features
-- View all repair complaints with date/time
+- View all repair requests from all users
 - Accept or decline repair requests
-- Write and update diagnosis
-- View specifications
-- Add recommendations
-- Set date release
-- View/update office concern
-- View/update actual photo of the item
-- Automatically set "Received By" when accepting repairs
+- Update repair status and add diagnosis/recommendations
+- Manage users (Create, Edit, Delete)
+- Assign ranks and departments to users
+- Print individual repair reports
+- Print complete repair history
+- Track which admin received each repair
 
-## Requirements
+### System Features
+- Role-based access control (Admin/User)
+- Unit and Sub-Unit organization (RPH with 11 police divisions)
+- Automatic unit assignment based on user department
+- Clean, modern Bootstrap 5 UI
+- Responsive design
 
-- PHP >= 8.2
-- Composer
-- SQLite (default) or MySQL/PostgreSQL
-- Node.js and npm (optional, for frontend assets)
+## 🔧 Requirements
 
-## Installation
+Before installing, make sure you have the following installed on your system:
 
-1. **Clone the repository**
-   ```bash
-   git clone <repository-url>
-   cd larss
-   ```
+- **PHP** >= 8.1
+- **Composer** (latest version)
+- **MySQL** >= 5.7 or **MariaDB** >= 10.3
+- **Node.js** >= 16.x and **npm** (for asset compilation, optional)
+- **Git** (for cloning the repository)
 
-2. **Install PHP dependencies**
-   ```bash
-   composer install
-   ```
+### PHP Extensions Required
+- OpenSSL
+- PDO
+- Mbstring
+- Tokenizer
+- XML
+- Ctype
+- JSON
+- BCMath
 
-3. **Set up environment file**
-   ```bash
-   cp .env.example .env
-   php artisan key:generate
-   ```
+## 📥 Installation
 
-4. **Configure database**
-   
-   For SQLite (default):
-   - The database file is already created at `database/database.sqlite`
-   - No additional configuration needed
-   
-   For MySQL/PostgreSQL:
-   - Update `.env` file with your database credentials:
-     ```env
-     DB_CONNECTION=mysql
-     DB_HOST=127.0.0.1
-     DB_PORT=3306
-     DB_DATABASE=repair_management
-     DB_USERNAME=your_username
-     DB_PASSWORD=your_password
-     ```
+### Step 1: Clone the Repository
 
-5. **Run migrations**
-   ```bash
-   php artisan migrate
-   ```
+```bash
+git clone <your-github-repo-url>
+cd larss
+```
 
-6. **Seed the database**
-   ```bash
-   php artisan db:seed
-   ```
-   
-   This creates:
-   - Admin User: `admin@example.com` / `password`
-   - Admin User: `kenn@email.com` / `lark123`
-   - Test User: `user@example.com` / `password`
+### Step 2: Install PHP Dependencies
 
-7. **Create storage link**
-   ```bash
-   php artisan storage:link
-   ```
+```bash
+composer install
+```
 
-8. **Start the development server**
-   ```bash
-   php artisan serve
-   ```
+### Step 3: Create Environment File
 
-9. **Access the application**
-   - Open your browser and go to: `http://localhost:8000`
-   - Use the login buttons on the landing page
+Copy the example environment file and configure it:
 
-## Project Structure
+```bash
+# On Windows (PowerShell)
+copy .env.example .env
+
+# On macOS/Linux
+cp .env.example .env
+```
+
+### Step 4: Generate Application Key
+
+```bash
+php artisan key:generate
+```
+
+### Step 5: Configure Database
+
+Open the `.env` file and update the database credentials:
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=larss_db
+DB_USERNAME=your_database_username
+DB_PASSWORD=your_database_password
+```
+
+### Step 6: Create Database
+
+Create a new database in MySQL/MariaDB:
+
+```sql
+CREATE DATABASE larss_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+Or use your database management tool (phpMyAdmin, MySQL Workbench, etc.)
+
+## 🗄️ Database Setup
+
+### Step 1: Run Migrations
+
+This will create all necessary tables:
+
+```bash
+php artisan migrate
+```
+
+The migrations will automatically:
+- Create users table
+- Create repairs table
+- Create units table (with RPH)
+- Create sub_units table (with 11 police divisions)
+- Set up all relationships
+
+### Step 2: Seed Database (Optional)
+
+If you want to create a default admin user and sample data:
+
+```bash
+php artisan db:seed
+```
+
+**Note:** If you don't have seeders set up, you'll need to manually create an admin user (see below).
+
+## 👤 Default Admin Account
+
+### Creating an Admin User Manually
+
+If you don't have seeders, create an admin account using Tinker:
+
+```bash
+php artisan tinker
+```
+
+Then run this code:
+
+```php
+$admin = new App\Models\User();
+$admin->name = 'Admin';
+$admin->email = 'admin@rph.gov.ph';
+$admin->password = Hash::make('password123');
+$admin->is_admin = true;
+$admin->first_name = 'System';
+$admin->last_name = 'Administrator';
+$admin->department = 'RPRMD';
+$admin->rank = 'Chief';
+$admin->save();
+```
+
+Press `Ctrl+C` to exit Tinker.
+
+**Default Login Credentials:**
+- Email: `admin@rph.gov.ph`
+- Password: `password123`
+
+**⚠️ IMPORTANT:** Change the admin password immediately after first login!
+
+## 🚀 Usage
+
+### Starting the Development Server
+
+```bash
+php artisan serve
+```
+
+The application will be available at: `http://127.0.0.1:8000`
+
+### Accessing the Application
+
+1. **Login Page:** `http://127.0.0.1:8000/login`
+2. **Admin Dashboard:** Automatically redirected after admin login
+3. **User Dashboard:** Automatically redirected after user login
+
+### Creating Additional Users
+
+Admins can create new users through:
+1. Login as admin
+2. Navigate to "Manage Users"
+3. Click "Add New User"
+4. Fill in user details and assign department
+
+## 📁 Project Structure
 
 ```
 larss/
 ├── app/
 │   ├── Http/
-│   │   ├── Controllers/
-│   │   │   ├── AuthController.php      # Authentication logic
-│   │   │   └── RepairController.php    # Repair management logic
-│   │   └── Middleware/
-│   │       └── AdminMiddleware.php     # Admin access control
+│   │   └── Controllers/
+│   │       ├── AuthController.php      # Authentication logic
+│   │       ├── RepairController.php    # Repair management
+│   │       └── UserController.php      # User management (admin)
 │   └── Models/
 │       ├── User.php                    # User model
-│       └── Repair.php                  # Repair model
+│       ├── Repair.php                  # Repair model
+│       ├── Unit.php                    # Unit model (RPH)
+│       └── SubUnit.php                 # Sub-unit model (Divisions)
 ├── database/
-│   ├── migrations/                     # Database migrations
-│   └── seeders/
-│       └── DatabaseSeeder.php          # Database seeder
+│   └── migrations/                     # Database migrations
 ├── resources/
 │   └── views/
-│       ├── auth/                       # Login/Register views
-│       ├── repairs/                    # User repair views
+│       ├── auth/                       # Login views
 │       ├── admin/                      # Admin views
+│       │   ├── repairs/                # Admin repair management
+│       │   └── users/                  # User management
+│       ├── repairs/                    # User repair views
 │       └── layouts/
 │           └── app.blade.php           # Main layout
-└── routes/
-    └── web.php                         # Application routes
+├── routes/
+│   └── web.php                         # Application routes
+└── .env                                # Environment configuration
 ```
 
-## Database Schema
+## 🏢 Police Divisions (Sub-Units)
 
-### Users Table
-- `id` - Primary key
-- `name` - User name
-- `email` - User email (unique)
-- `password` - Hashed password
-- `role` - User role (user/admin)
-- `timestamps`
+The system includes the following RPH divisions:
 
-### Repairs Table
-- `id` - Primary key
-- `user_id` - Foreign key to users
-- `complaint` - Complaint description
-- `complaint_date_time` - Date and time of complaint
-- `specs` - Item specifications
-- `diagnosis` - Diagnosis details
-- `diagnosis_status` - Status (pending/declined/in_progress/completed)
-- `recommendations` - Recommendations
-- `date_release` - Release date
-- `office_concern` - Office/department
-- `received_by` - Admin who received the item
-- `photo_path` - Path to uploaded photo
-- `items_received` - Items received after repair
-- `timestamps`
+1. **RPRMD** - Regional Personnel and Records Management Division
+2. **RID** - Regional Intelligence Division
+3. **ROMD** - Regional Operation Management Division
+4. **RLRDD** - Regional Logistics and Research and Development Division
+5. **RCADD** - Regional Community Affairs and Development Division
+6. **RCD** - Regional Comptrollership Division
+7. **RIDMD** - Regional Investigation and Detective Management Division
+8. **RPSMD** - Regional Plans and Strategy Management Division
+9. **RLDDD** - Regional Learning and Doctrine Development Division
+10. **RICTMD** - Regional Information and Communication Technology Management Division
+11. **RHSU** - Regional Headquarters Support Unit
 
-## Usage
+## 🔍 Troubleshooting
 
-### For Users
+### Common Issues
 
-1. **Register/Login**: Create an account or login with existing credentials
-2. **Submit Complaint**: Click "New Repair Request" and fill in the form
-3. **Track Status**: View your repairs and their current status
-4. **Update Items**: After repair is completed, update items received
+#### 1. "No application encryption key has been specified"
 
-### For Admins
+**Solution:**
+```bash
+php artisan key:generate
+```
 
-1. **Login**: Use admin credentials to login
-2. **View Requests**: See all repair requests in the admin dashboard
-3. **Accept/Decline**: Accept or decline pending requests
-4. **Manage Repairs**: Update diagnosis, status, recommendations, and other details
-5. **Complete Repairs**: Mark repairs as completed and set release date
+#### 2. Database connection errors
 
-## Default Accounts
+**Solution:**
+- Verify database credentials in `.env`
+- Ensure MySQL/MariaDB is running
+- Check if database exists
 
-- **Admin 1**: `admin@example.com` / `password`
-- **Admin 2**: `kenn@email.com` / `lark123`
-- **User**: `user@example.com` / `password`
+#### 3. Permission errors (Linux/macOS)
 
-## Technologies Used
+**Solution:**
+```bash
+chmod -R 775 storage bootstrap/cache
+chown -R www-data:www-data storage bootstrap/cache
+```
 
-- **Backend**: Laravel 12
-- **Frontend**: Bootstrap 5.3.0 (via CDN)
-- **Database**: SQLite (default) / MySQL / PostgreSQL
-- **Authentication**: Laravel Session-based Auth
+#### 4. Migration errors
 
-## License
+**Solution:**
+```bash
+# Reset database and re-run migrations
+php artisan migrate:fresh
+```
 
-This project is open-sourced software licensed under the MIT license.
+**⚠️ WARNING:** `migrate:fresh` will delete all data!
 
-## Support
+#### 5. "Class not found" errors
 
-For issues and questions, please open an issue on the GitHub repository.
+**Solution:**
+```bash
+composer dump-autoload
+php artisan config:clear
+php artisan cache:clear
+```
+
+## 🔐 Security Notes
+
+1. **Change default admin password** immediately after installation
+2. **Never commit `.env` file** to version control (already in `.gitignore`)
+3. **Use strong passwords** for all accounts
+4. **Keep Laravel and dependencies updated**
+5. **Enable HTTPS** in production
+6. **Set `APP_DEBUG=false`** in production `.env`
+
+## 📝 Additional Configuration
+
+### Email Configuration (Optional)
+
+To enable email notifications, update `.env`:
+
+```env
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USERNAME=your-email@gmail.com
+MAIL_PASSWORD=your-app-password
+MAIL_ENCRYPTION=tls
+MAIL_FROM_ADDRESS=your-email@gmail.com
+MAIL_FROM_NAME="${APP_NAME}"
+```
+
+### Production Deployment
+
+For production deployment:
+
+1. Set environment to production:
+```env
+APP_ENV=production
+APP_DEBUG=false
+```
+
+2. Optimize application:
+```bash
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+composer install --optimize-autoloader --no-dev
+```
+
+3. Set proper file permissions
+4. Configure web server (Apache/Nginx)
+5. Set up SSL certificate
+
+## 📞 Support
+
+For issues or questions:
+- Create an issue on GitHub
+- Contact the development team
+
+## 📄 License
+
+This project is proprietary software for Regional Police Headquarters (RPH).
+
+---
+
+**Built with ❤️ using Laravel Framework**

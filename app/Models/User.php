@@ -23,6 +23,10 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'first_name',
+        'last_name',
+        'rank',
+        'department',
     ];
 
     /**
@@ -64,5 +68,13 @@ class User extends Authenticatable
     public function getEncryptedIdAttribute(): string
     {
         return hash('sha256', $this->id . config('app.key'));
+    }
+
+    /**
+     * Get user's full name
+     */
+    public function getFullNameAttribute(): string
+    {
+        return trim(($this->first_name ?? '') . ' ' . ($this->last_name ?? '')) ?: $this->name;
     }
 }

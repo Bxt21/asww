@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'My Repairs')
+@section('title', 'My Repair Requests')
 
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-4">

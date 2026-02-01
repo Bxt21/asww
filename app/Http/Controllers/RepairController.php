@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\Repair;
+use App\Models\Unit;
+use App\Models\SubUnit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Crypt;
@@ -19,31 +21,44 @@ class RepairController extends Controller
 
     public function create()
     {
-        return view('repairs.create');
+        $units = Unit::all();
+        $subUnits = SubUnit::all();
+        return view('repairs.create', compact('units', 'subUnits'));
     }
 
     public function store(Request $request)
     {
         $validated = $request->validate([
+            'first_name' => 'required|string|max:255',
+            'last_name' => 'required|string|max:255',
+            'rank' => 'nullable|string|max:255',
+            'department' => 'required|string|max:255',
+            'repair_type' => 'required|in:cellphone,tablet,laptop,desktop_pc,printer,scanner,projector,monitor,keyboard,mouse,other',
             'complaint' => 'required|string',
             'complaint_date_time' => 'required|date',
-            'specs' => 'nullable|string',
-            'delivery_method' => 'required|in:pickup,ship',
-            'photo' => 'nullable|image|max:2048',
         ]);
 
-        $photoPath = null;
-        if ($request->hasFile('photo')) {
-            $photoPath = $request->file('photo')->store('repair-photos', 'public');
-        }
+        // Update user profile if fields are provided
+        auth()->user()->update([
+            'first_name' => $validated['first_name'],
+            'last_name' => $validated['last_name'],
+            'rank' => $validated['rank'],
+            'department' => $validated['department'],
+        ]);
+
+        // Get RPH unit (should be the only one)
+        $rphUnit = Unit::where('name', 'RPH')->first();
+        
+        // Find sub_unit based on user's department
+        $subUnit = SubUnit::where('acronym', $validated['department'])->first();
 
         Repair::create([
             'user_id' => auth()->id(),
+            'unit_id' => $rphUnit?->id,
+            'sub_unit_id' => $subUnit?->id,
             'complaint' => $validated['complaint'],
             'complaint_date_time' => $validated['complaint_date_time'],
-            'specs' => $validated['specs'] ?? null,
-            'delivery_method' => $validated['delivery_method'],
-            'photo_path' => $photoPath,
+            'repair_type' => $validated['repair_type'],
         ]);
 
         return redirect()->route('repairs.index')->with('success', 'Repair complaint submitted successfully!');
@@ -81,7 +96,7 @@ class RepairController extends Controller
     {
         $repair->update([
             'diagnosis_status' => 'in_progress',
-            'received_by' => hash('sha256', auth()->id() . config('app.key')), // Encrypted admin ID who received
+            'received_by' => auth()->user()->full_name, // Admin name who received
         ]);
 
         return redirect()->route('admin.repairs.index')->with('success', 'Repair request accepted successfully!');
@@ -107,48 +122,16 @@ class RepairController extends Controller
             'diagnosis' => 'nullable|string',
             'diagnosis_status' => 'required|in:declined,in_progress,completed',
             'recommendations' => 'nullable|string',
-            'office_concern' => 'nullable|string|max:255',
-            'photo' => 'nullable|image|max:2048',
-            'shipping_receipt' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120', // 5MB max for receipts
         ]);
 
         // Automatically set received_by when admin accepts the repair (status changes to in_progress)
         if ($validated['diagnosis_status'] === 'in_progress' && !$repair->received_by) {
-            $validated['received_by'] = hash('sha256', auth()->id() . config('app.key'));
+            $validated['received_by'] = auth()->user()->full_name;
         }
 
         // Automatically set date_release when status changes to completed (if not already set)
         if ($validated['diagnosis_status'] === 'completed' && !$repair->date_release) {
             $validated['date_release'] = now()->toDateString();
-        }
-
-        if ($request->hasFile('photo')) {
-            // Delete old photo if exists
-            if ($repair->photo_path) {
-                Storage::disk('public')->delete($repair->photo_path);
-            }
-            $validated['photo_path'] = $request->file('photo')->store('repair-photos', 'public');
-        }
-
-        // Handle shipping receipt upload (only if delivery_method is 'ship')
-        if ($request->hasFile('shipping_receipt') && $repair->delivery_method === 'ship') {
-            // Delete old receipt if exists
-            // Access the attribute to get the decrypted path for file deletion
-            $oldReceiptPath = $repair->getRawOriginal('shipping_receipt_path');
-            if ($oldReceiptPath) {
-                try {
-                    // Decrypt the old path to delete the file
-                    $decryptedPath = Crypt::decryptString($oldReceiptPath);
-                    if ($decryptedPath && Storage::disk('public')->exists($decryptedPath)) {
-                        Storage::disk('public')->delete($decryptedPath);
-                    }
-                } catch (\Exception $e) {
-                    // If decryption fails, continue with new upload
-                }
-            }
-            // Store receipt file - the path will be encrypted by the mutator when saved
-            $receiptPath = $request->file('shipping_receipt')->store('shipping-receipts', 'public');
-            $validated['shipping_receipt_path'] = $receiptPath; // Will be encrypted by mutator on update
         }
 
         $repair->update($validated);
@@ -193,5 +176,27 @@ class RepairController extends Controller
         ]);
 
         return redirect()->route('repairs.show', $repair)->with('success', 'Items received updated successfully!');
+    }
+
+    /**
+     * Print individual repair report with diagnosis and recommendations
+     */
+    public function print(Repair $repair)
+    {
+        $repair->load('user');
+        return view('admin.repairs.print', compact('repair'));
+    }
+
+    /**
+     * Print repair history (all completed repairs)
+     */
+    public function printHistory()
+    {
+        $repairs = Repair::with('user')
+            ->where('diagnosis_status', 'completed')
+            ->latest()
+            ->get();
+        
+        return view('admin.repairs.print-history', compact('repairs'));
     }
 }

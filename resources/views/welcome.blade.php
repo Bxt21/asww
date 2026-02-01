@@ -47,38 +47,17 @@
                     <div class="card login-card">
                         <div class="card-body text-center p-5">
                             <div class="mb-4">
-                                <i class="bi bi-person-circle" style="font-size: 4rem; color: #667eea;"></i>
+                                <i class="bi bi-person-circle" style="font-size: 5rem; color: #667eea;"></i>
                             </div>
-                            <h3 class="card-title mb-3">User Login</h3>
+                            <h3 class="card-title mb-3">Sign In</h3>
                             <p class="card-text text-muted mb-4">
-                                Access your repair requests, submit new complaints, and track the status of your items.
+                                Login to access the repair management system
                             </p>
                             <a href="{{ route('login') }}" class="btn btn-primary btn-login w-100">
-                                <i class="bi bi-box-arrow-in-right"></i> User Login
+                                <i class="bi bi-box-arrow-in-right"></i> Login
                             </a>
                             <div class="mt-3">
-                                <small class="text-muted">Don't have an account? 
-                                    <a href="{{ route('register') }}" class="text-decoration-none">Register here</a>
-                                </small>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-5 mb-4">
-                    <div class="card login-card">
-                        <div class="card-body text-center p-5">
-                            <div class="mb-4">
-                                <i class="bi bi-shield-check" style="font-size: 4rem; color: #764ba2;"></i>
-                            </div>
-                            <h3 class="card-title mb-3">Admin Login</h3>
-                            <p class="card-text text-muted mb-4">
-                                Manage all repair requests, write diagnoses, update status, and provide recommendations.
-                            </p>
-                            <a href="{{ route('login') }}" class="btn btn-dark btn-login w-100">
-                                <i class="bi bi-shield-lock"></i> Admin Login
-                            </a>
-                            <div class="mt-3">
-                                <small class="text-muted">Admin access requires proper credentials</small>
+                                <small class="text-muted">Enter your credentials to continue</small>
                             </div>
                         </div>
                     </div>

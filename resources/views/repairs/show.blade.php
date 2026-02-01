@@ -14,9 +14,39 @@
             </div>
             <div class="card-body">
                 <div class="row g-3">
+                    <!-- User Information -->
+                    <div class="col-12">
+                        <h5 class="border-bottom pb-2 mb-3">Your Information</h5>
+                    </div>
+
                     <div class="col-md-6">
-                        <label class="form-label fw-bold">Complaint</label>
-                        <div class="p-3 bg-light rounded">{{ $repair->complaint }}</div>
+                        <label class="form-label fw-bold">First Name</label>
+                        <div class="p-3 bg-light rounded">{{ auth()->user()->first_name ?: 'N/A' }}</div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Last Name</label>
+                        <div class="p-3 bg-light rounded">{{ auth()->user()->last_name ?: 'N/A' }}</div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Rank</label>
+                        <div class="p-3 bg-light rounded">{{ auth()->user()->rank ?: 'N/A' }}</div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Department</label>
+                        <div class="p-3 bg-light rounded">{{ auth()->user()->department ?: 'N/A' }}</div>
+                    </div>
+
+                    <!-- Repair Information -->
+                    <div class="col-12 mt-4">
+                        <h5 class="border-bottom pb-2 mb-3">Repair Information</h5>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Repair Type</label>
+                        <div class="p-3 bg-light rounded text-capitalize">{{ $repair->repair_type ?: 'N/A' }}</div>
                     </div>
 
                     <div class="col-md-6">
@@ -24,13 +54,13 @@
                         <div class="p-3 bg-light rounded">{{ $repair->complaint_date_time->format('M d, Y H:i') }}</div>
                     </div>
 
-                    <div class="col-md-6">
-                        <label class="form-label fw-bold">Specifications</label>
-                        <div class="p-3 bg-light rounded">{{ $repair->specs ?: 'N/A' }}</div>
+                    <div class="col-12">
+                        <label class="form-label fw-bold">Complaint</label>
+                        <div class="p-3 bg-light rounded">{{ $repair->complaint }}</div>
                     </div>
 
                     <div class="col-md-6">
-                        <label class="form-label fw-bold">Diagnosis Status</label>
+                        <label class="form-label fw-bold">Status</label>
                         <div class="p-3">
                             @if($repair->diagnosis_status === 'pending')
                                 <span class="badge bg-warning fs-6">Pending</span>
@@ -44,116 +74,41 @@
                         </div>
                     </div>
 
-                    @if($repair->delivery_method)
+                    @if($repair->date_release)
                     <div class="col-md-6">
-                        <label class="form-label fw-bold">Delivery Method</label>
-                        <div class="p-3 bg-light rounded">
-                            @if($repair->delivery_method === 'pickup')
-                                <span class="badge bg-primary"><i class="bi bi-box-arrow-in-down"></i> Pick Up</span>
-                                <small class="d-block text-muted mt-1">You will pick up at office</small>
-                            @else
-                                <span class="badge bg-info"><i class="bi bi-truck"></i> Ship</span>
-                                <small class="d-block text-muted mt-1">Item will be shipped to you</small>
-                            @endif
-                        </div>
+                        <label class="form-label fw-bold">Release Date</label>
+                        <div class="p-3 bg-light rounded">{{ $repair->date_release->format('M d, Y') }}</div>
                     </div>
                     @endif
 
                     @if($repair->diagnosis)
-                    <div class="col-12">
-                        <label class="form-label fw-bold">Diagnosis</label>
+                    <div class="col-12 mt-3">
+                        <h5 class="border-bottom pb-2 mb-3">Diagnosis</h5>
                         <div class="p-3 bg-light rounded">{{ $repair->diagnosis }}</div>
                     </div>
                     @endif
 
                     @if($repair->recommendations)
                     <div class="col-12">
-                        <label class="form-label fw-bold">Recommendations</label>
+                        <h5 class="border-bottom pb-2 mb-3">Recommendations</h5>
                         <div class="p-3 bg-light rounded">{{ $repair->recommendations }}</div>
                     </div>
                     @endif
 
                     @if($repair->date_release)
-                    <div class="col-12">
+                    <div class="col-12 mt-3">
                         <div class="alert alert-success d-flex align-items-center" role="alert">
                             <div class="flex-shrink-0 me-3">
                                 <i class="bi bi-check-circle-fill fs-3"></i>
                             </div>
                             <div class="flex-grow-1">
                                 <h5 class="alert-heading mb-1">
-                                    @if($repair->delivery_method === 'pickup')
-                                        <i class="bi bi-box-arrow-in-down"></i> Ready for Pick Up!
-                                    @elseif($repair->delivery_method === 'ship')
-                                        <i class="bi bi-truck"></i> Ready to Ship!
-                                    @else
-                                        <i class="bi bi-check-circle"></i> Ready!
-                                    @endif
+                                    <i class="bi bi-check-circle"></i> Repair Completed!
                                 </h5>
-                                <p class="mb-1">Your repair has been completed and is ready for {{ $repair->delivery_method === 'pickup' ? 'pickup' : ($repair->delivery_method === 'ship' ? 'shipping' : 'retrieval') }}.</p>
+                                <p class="mb-1">Your repair has been completed and is ready for pickup.</p>
                                 <p class="mb-0"><strong>Release Date:</strong> {{ $repair->date_release->format('M d, Y') }}</p>
-                                @if($repair->delivery_method === 'pickup')
-                                    <small class="text-muted">You can pick up your item at the office.</small>
-                                @elseif($repair->delivery_method === 'ship')
-                                    <small class="text-muted">Your item will be shipped to you soon.</small>
-                                @endif
                             </div>
                         </div>
-                    </div>
-                    @endif
-
-                    @if($repair->delivery_method === 'ship' && $repair->shipping_receipt_path)
-                    <div class="col-12">
-                        <div class="card border-info">
-                            <div class="card-header bg-info bg-opacity-10">
-                                <h6 class="mb-0">
-                                    <i class="bi bi-file-earmark-text"></i> Shipping Receipt
-                                </h6>
-                            </div>
-                            <div class="card-body">
-                                <p class="text-muted mb-3">Your shipping receipt is available below. This receipt is securely encrypted.</p>
-                                @php
-                                    $receiptPath = $repair->shipping_receipt_path;
-                                    $fileExtension = pathinfo($receiptPath, PATHINFO_EXTENSION);
-                                @endphp
-                                @if(in_array(strtolower($fileExtension), ['jpg', 'jpeg', 'png', 'gif']))
-                                    <div class="mb-3">
-                                        <img src="{{ asset('storage/' . $receiptPath) }}" 
-                                             alt="Shipping receipt" 
-                                             class="img-fluid rounded shadow" 
-                                             style="max-width: 500px;">
-                                    </div>
-                                    <a href="{{ asset('storage/' . $receiptPath) }}" target="_blank" class="btn btn-primary">
-                                        <i class="bi bi-download"></i> Download Receipt
-                                    </a>
-                                @else
-                                    <div class="alert alert-info">
-                                        <i class="bi bi-file-earmark-pdf"></i> 
-                                        <strong>Shipping Receipt Available</strong>
-                                        <p class="mb-2">Your shipping receipt is ready for download.</p>
-                                        <a href="{{ asset('storage/' . $receiptPath) }}" target="_blank" class="btn btn-primary">
-                                            <i class="bi bi-download"></i> Download Receipt ({{ strtoupper($fileExtension) }})
-                                        </a>
-                                    </div>
-                                @endif
-                                <p class="text-muted mt-3 mb-0">
-                                    <small><i class="bi bi-lock-fill"></i> Receipt information is encrypted for your security</small>
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                    @endif
-
-                    @if($repair->office_concern)
-                    <div class="col-md-6">
-                        <label class="form-label fw-bold">Office Concern</label>
-                        <div class="p-3 bg-light rounded">{{ $repair->office_concern }}</div>
-                    </div>
-                    @endif
-
-                    @if($repair->received_by)
-                    <div class="col-md-6">
-                        <label class="form-label fw-bold">Received By</label>
-                        <div class="p-3 bg-light rounded">{{ $repair->received_by }}</div>
                     </div>
                     @endif
 
@@ -182,18 +137,6 @@
                                     </button>
                                 @endif
                             </div>
-                        </div>
-                    </div>
-                    @endif
-
-                    @if($repair->photo_path)
-                    <div class="col-12">
-                        <label class="form-label fw-bold">Photo</label>
-                        <div class="mt-2">
-                            <img src="{{ asset('storage/' . $repair->photo_path) }}" 
-                                 alt="Repair item photo" 
-                                 class="img-fluid rounded shadow" 
-                                 style="max-width: 500px;">
                         </div>
                     </div>
                     @endif

@@ -4,16 +4,16 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Facades\Crypt;
 
 class Repair extends Model
 {
     protected $fillable = [
         'user_id',
+        'unit_id',
+        'sub_unit_id',
         'complaint',
         'complaint_date_time',
         'specs',
-        'delivery_method',
         'diagnosis',
         'diagnosis_status',
         'recommendations',
@@ -21,8 +21,8 @@ class Repair extends Model
         'office_concern',
         'received_by',
         'photo_path',
-        'shipping_receipt_path',
         'items_received',
+        'repair_type',
     ];
 
     protected $casts = [
@@ -30,37 +30,20 @@ class Repair extends Model
         'date_release' => 'date',
     ];
 
-    /**
-     * Get the decrypted shipping receipt path
-     */
-    public function getShippingReceiptPathAttribute($value)
-    {
-        if (!$value) {
-            return null;
-        }
 
-        try {
-            return Crypt::decryptString($value);
-        } catch (\Exception $e) {
-            // If decryption fails, return null
-            return null;
-        }
-    }
-
-    /**
-     * Set the encrypted shipping receipt path
-     */
-    public function setShippingReceiptPathAttribute($value)
-    {
-        if ($value === null || $value === '') {
-            $this->attributes['shipping_receipt_path'] = null;
-        } else {
-            $this->attributes['shipping_receipt_path'] = Crypt::encryptString($value);
-        }
-    }
 
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function unit(): BelongsTo
+    {
+        return $this->belongsTo(Unit::class);
+    }
+
+    public function subUnit(): BelongsTo
+    {
+        return $this->belongsTo(SubUnit::class);
     }
 }
